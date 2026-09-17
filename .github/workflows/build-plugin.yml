@@ -9,6 +9,8 @@ on:
       - dev
       - 'refactor/*'
       - 'feat/*'
+  repository_dispatch:
+    types: [dependency_updated, build-plugin]
   workflow_dispatch:
 
 env:
@@ -32,7 +34,9 @@ jobs:
         run: |
           RAW_SHA="${{ github.sha }}"
           SHORT_SHA="${RAW_SHA:0:7}"
-          BRANCH="${{ github.ref_name }}"
+          DISPATCH_BRANCH="${{ github.event.client_payload.branch }}"
+          REF_BRANCH="${{ github.ref_name }}"
+          BRANCH="${DISPATCH_BRANCH:-$REF_BRANCH}"
           
           if [ "${BRANCH}" = "main" ]; then
             ENV_NAME="prod-1"
@@ -42,8 +46,8 @@ jobs:
             ENV_NAME="dev"
           fi
           
-          IMAGE_TAG="${ENV_NAME}-hamster-hashgui-${SHORT_SHA}"
-          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/hamster-hashgui"
+          IMAGE_TAG="${ENV_NAME}-hamster-plugin-hashgui-${SHORT_SHA}"
+          IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/hamster-plugin-hashgui"
           IMAGE_NAME_LOWER=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
           
           echo "TARGET_BRANCH=${BRANCH}" >> $GITHUB_ENV
@@ -51,7 +55,7 @@ jobs:
           echo "IMAGE_TAG=${IMAGE_TAG}" >> $GITHUB_ENV
           echo "FULL_IMAGE=${IMAGE_NAME_LOWER}" >> $GITHUB_ENV
 
-      - name: Set up JDK 21 (Gradle Daemon)
+      - name: Set up JDK 21 (Gradle Launcher)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -60,7 +64,7 @@ jobs:
       - name: Set up JDK 25 (Compilation Toolchain)
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: 'oracle'
           java-version: '25'
 
       - name: Setup Gradle
@@ -71,7 +75,7 @@ jobs:
       - name: 🔨 Build Plugin
         run: |
           chmod +x gradlew 2>/dev/null || true
-          JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" ./gradlew shadowJar --no-daemon || JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" ./gradlew build publishToMavenLocal --no-daemon || JAVA_HOME="${JAVA_HOME_21_X64:-$JAVA_HOME}" ./gradlew build --no-daemon
+          JAVA_HOME="${{JAVA_HOME_21_X64:-$JAVA_HOME}}" ./gradlew shadowJar --no-daemon || JAVA_HOME="${{JAVA_HOME_21_X64:-$JAVA_HOME}}" ./gradlew build publishToMavenLocal --no-daemon || JAVA_HOME="${{JAVA_HOME_21_X64:-$JAVA_HOME}}" ./gradlew build --no-daemon
 
       - name: 📦 Locate Compiled JAR
         run: |
@@ -89,7 +93,7 @@ jobs:
             fi
           fi
           
-          FINAL_JAR_NAME="HamsterHashgui.jar"
+          FINAL_JAR_NAME="Hamster-Hashgui.jar"
           ORIG_JAR=$(find build_artifact -type f -name "*.jar" | head -n 1)
           mv "$ORIG_JAR" "build_artifact/$FINAL_JAR_NAME"
           
@@ -100,7 +104,7 @@ jobs:
         run: |
           JAR_FILE=$(find build_artifact -type f -name "*.jar" | head -n 1)
           if [ -n "$JAR_FILE" ]; then
-            PID="hamster-hashgui"
+            PID="hamster-plugin-hashgui"
             if [[ "$PID" == *"velocity"* ]]; then
               TARGET_DIR="/root/Hamster-docker/JARS/Plugins/velocity"
             elif [[ "$PID" == *"hashgui"* ]]; then
@@ -151,4 +155,17 @@ jobs:
             -H "Accept: application/vnd.github.v3+json" \
             -H "Authorization: token ${TOKEN}" \
             "https://api.github.com/repos/${{ github.repository_owner }}/Hamster-docker/dispatches" \
-            -d "{\"event_type\": \"update-k8s-tag\", \"client_payload\": {\"app\": \"hamster-hashgui\", \"tag\": \"${{ env.IMAGE_TAG }}\", \"env\": \"${{ env.TARGET_ENV }}\", \"sha\": \"${{ github.sha }}\"}}"
+            -d "{\"event_type\": \"update-k8s-tag\", \"client_payload\": {\"app\": \"hamster-plugin-hashgui\", \"tag\": \"${{ env.IMAGE_TAG }}\", \"env\": \"${{ env.TARGET_ENV }}\", \"sha\": \"${{ github.sha }}\"}}"
+
+      - name: 🔄 Trigger Downstream Dependent Plugins
+        run: |
+          TOKEN="${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}"
+          DOWNSTREAM=("Hamster-Utility" "Hamster-Core" "Hamster-Core-velocity" "Hamster-Whitelist" "Hamster-Lore" "Hamster-sync" "Hamster-Economie" "Hamster-Head" "Hamster-Connect" "Hamster-ServerManager" "Hamster-Starter" "Hamster-ServerSwitch" "Hamster-Houses" "Hamster-DisplayStat" "Hamster-VelocityReconnect" "Hamster-VelocityRoutes")
+          for downstream in "${DOWNSTREAM[@]}"; do
+            echo "Sending repository_dispatch to downstream plugin ${downstream}..."
+            curl -X POST \
+              -H "Accept: application/vnd.github.v3+json" \
+              -H "Authorization: token ${TOKEN}" \
+              "https://api.github.com/repos/${{ github.repository_owner }}/${downstream}/dispatches" \
+              -d "{\"event_type\": \"dependency_updated\", \"client_payload\": {\"updated_by\": \"hamster-plugin-hashgui\", \"branch\": \"${{ env.TARGET_BRANCH }}\"}}" || true
+          done
