@@ -27,12 +27,8 @@ repositories {
     }
 }
 
-configurations {
-    implementation.canBeResolved = true
-}
-
 dependencies {
-    compileOnly "io.papermc.paper:paper-api:26.1.2.build.+"
+    compileOnly "io.papermc.paper:paper-api:26.2.+"
     compileOnly 'com.mojang:authlib:1.5.21'
 
     implementation fileTree(dir: libsFolder, include: ['*.jar'])
@@ -65,7 +61,7 @@ processResources {
 
 shadowJar {
     dependencies {
-        exclude(dependency('io.papermc.paper:paper-api:26.1.2.build.+'))
+        exclude(dependency('io.papermc.paper:paper-api:26.2.+'))
         exclude(dependency('com.mojang:authlib:1.5.21'))
     }
 
@@ -87,7 +83,7 @@ publishing {
     publications {
         maven(MavenPublication) {
             groupId = group
-            artifactId = rootProject.name
+            artifactId = 'HashGui'
             version = version
 
             from components.java
