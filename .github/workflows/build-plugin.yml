@@ -27,13 +27,13 @@ jobs:
       - name: Checkout Plugin Code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.client_payload.branch || github.ref }}
           fetch-depth: 0
 
       - name: 🏷️ Compute Environment & Image Tag
         run: |
           RAW_SHA="${{ github.sha }}"
-          SHORT_SHA="${RAW_SHA:0:7}"
+          SHORT_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo "${RAW_SHA:0:7}")
           DISPATCH_BRANCH="${{ github.event.client_payload.branch }}"
           REF_BRANCH="${{ github.ref_name }}"
           BRANCH="${DISPATCH_BRANCH:-$REF_BRANCH}"
