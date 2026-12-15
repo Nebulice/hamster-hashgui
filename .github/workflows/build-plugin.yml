@@ -37,7 +37,7 @@ jobs:
           DISPATCH_BRANCH="${{ github.event.client_payload.branch }}"
           REF_BRANCH="${{ github.ref_name }}"
           BRANCH="${DISPATCH_BRANCH:-$REF_BRANCH}"
-          
+
           if [ "${BRANCH}" = "main" ]; then
             ENV_NAME="prod-1"
           elif [ "${BRANCH}" = "integration" ] || [ "${BRANCH}" = "integrations" ]; then
@@ -45,11 +45,11 @@ jobs:
           else
             ENV_NAME="dev"
           fi
-          
+
           IMAGE_TAG="${ENV_NAME}-hamster-plugin-hashgui-${SHORT_SHA}"
           IMAGE_NAME="ghcr.io/${{ github.repository_owner }}/hamster-plugin-hashgui"
           IMAGE_NAME_LOWER=$(echo "$IMAGE_NAME" | tr [:upper:] [:lower:])
-          
+
           echo "TARGET_BRANCH=${BRANCH}" >> $GITHUB_ENV
           echo "TARGET_ENV=${ENV_NAME}" >> $GITHUB_ENV
           echo "IMAGE_TAG=${IMAGE_TAG}" >> $GITHUB_ENV
@@ -69,8 +69,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
-
-
 
       - name: 🔨 Build Plugin
         run: |
@@ -92,40 +90,25 @@ jobs:
               exit 1
             fi
           fi
-          
+
           FINAL_JAR_NAME="Hamster-Hashgui.jar"
           ORIG_JAR=$(find build_artifact -type f -name "*.jar" | head -n 1)
           mv "$ORIG_JAR" "build_artifact/$FINAL_JAR_NAME"
-          
+
+          # Métadonnées lues par le Job nebulice-plugin-publisher (repo Hamster-Docker) : version affichée dans le panel
+          printf '{"source":"%s","version":"%s","ref":"%s","builtAt":"%s"}\n' \
+            "${FULL_IMAGE##*/hamster-plugin-}" "${IMAGE_TAG##*-}" "${TARGET_BRANCH}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            > build_artifact/plugin.json
+
           echo "Found JAR artifact:"
           ls -la build_artifact/
-
-      - name: 📁 Deploy JAR to Host Plugin Folder
-        run: |
-          JAR_FILE=$(find build_artifact -type f -name "*.jar" | head -n 1)
-          if [ -n "$JAR_FILE" ]; then
-            PID="hamster-plugin-hashgui"
-            if [[ "$PID" == *"velocity"* ]]; then
-              TARGET_DIR="/root/Hamster-docker/JARS/Plugins/velocity"
-            elif [[ "$PID" == *"hashgui"* ]]; then
-              TARGET_DIR=""
-            else
-              TARGET_DIR="/root/Hamster-docker/JARS/Plugins/mc"
-            fi
-
-            if [ -n "$TARGET_DIR" ]; then
-              mkdir -p "$TARGET_DIR" 2>/dev/null || sudo mkdir -p "$TARGET_DIR" 2>/dev/null || true
-              cp -f "$JAR_FILE" "$TARGET_DIR/" 2>/dev/null || sudo cp -f "$JAR_FILE" "$TARGET_DIR/" 2>/dev/null || true
-              echo "✅ Deployed $(basename "$JAR_FILE") to $TARGET_DIR/"
-            fi
-          fi
 
       - name: Create Dockerfile for Plugin Artifact
         run: |
           cat << DOCKER_EOF > Dockerfile.plugin
           FROM alpine:latest
           WORKDIR /plugins
-          COPY build_artifact/*.jar /plugins/
+          COPY build_artifact/ /plugins/
           DOCKER_EOF
 
       - name: Log in to GHCR
