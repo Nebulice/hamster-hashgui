@@ -1,0 +1,21 @@
+# Généré par Hamster-docker/scripts/gen_ci.py : ne pas modifier à la main.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      gradle-mineures:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      github_actions-mineures:
+        update-types: [minor, patch]

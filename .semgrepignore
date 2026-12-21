@@ -1,0 +1,12 @@
+# Généré par Hamster-docker/scripts/gen_ci.py.
+# Remplace les exclusions par défaut de semgrep (mêmes dossiers, tests compris : serveurs WebSocket locaux, faux secrets).
+node_modules/
+tests/
+src/test/
+dist/
+build/
+coverage/
+generated/
+.gradle/
+*.md
+*.min.js

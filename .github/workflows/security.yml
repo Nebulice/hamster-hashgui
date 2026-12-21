@@ -1,0 +1,61 @@
+# Généré par Hamster-docker/scripts/gen_ci.py : ne pas modifier à la main.
+name: 🛡️ Sécurité
+
+on:
+  pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: 🔑 Secrets (gitleaks, historique complet)
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      # Fuites anciennes déjà connues : empreintes dans .gitleaksignore (avec renvoi au registre).
+      - name: gitleaks
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 \
+            git /repo --no-banner --redact --exit-code 1
+
+  trivy:
+    name: 📦 Dépendances & configuration (trivy)
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Vulnérabilités HIGH/CRITICAL ayant un correctif : bloquant.
+      - name: Vulnérabilités
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+            fs --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs build --skip-dirs .gradle .
+      # Mauvaise configuration : CRITICAL bloquant (écarts suivis dans .trivyignore), HIGH en rapport.
+      - name: Configuration (CRITICAL)
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+            config --quiet --severity CRITICAL --exit-code 1 --skip-dirs build --skip-dirs .gradle .
+      - name: Configuration (HIGH, rapport)
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+            config --quiet --severity HIGH --exit-code 0 --skip-dirs build --skip-dirs .gradle .
+
+  semgrep:
+    name: 🔍 Analyse statique (semgrep)
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Bloquant sur les findings ERROR ; un faux positif se marque `nosemgrep` avec la raison.
+      - name: semgrep
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src semgrep/semgrep:1.189.0 \
+            semgrep scan --config p/default --metrics=off --disable-version-check --quiet \
+            --severity ERROR --error --exclude-rule dockerfile.security.missing-user.missing-user --exclude-rule dockerfile.security.missing-user-entrypoint.missing-user-entrypoint

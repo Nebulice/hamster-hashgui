@@ -90,3 +90,5 @@ publishing {
         }
     }
 }
+
+apply from: 'gradle/quality.gradle.kts'

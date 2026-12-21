@@ -22,7 +22,7 @@ public class DestroyHandler
 	 * @param	handler	Handler to compare
 	 * @return	{@code true} if both handlers contains the same instructions. Otherwise, {@code false}.
 	 */
-	public boolean equals(DestroyHandler handler)
+	public boolean hasSameInstructions(DestroyHandler handler)
 	{
 		return this.destroyAction.equals(handler.destroyAction);
 	}

@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+  "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+  "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+  Règles communes aux plugins Nebulice. Elles visent les défauts, pas le style :
+  le style reste celui de chaque repo.
+  Exception ponctuelle : commentaire « CHECKSTYLE.SUPPRESS: NomDeLaRegle (raison) »
+  sur la ligne précédente.
+-->
+<module name="Checker">
+  <property name="charset" value="UTF-8"/>
+  <property name="severity" value="error"/>
+  <property name="fileExtensions" value="java"/>
+
+  <module name="TreeWalker">
+    <!-- Exception par nom de règle (EmptyCatchBlock…) ou par id (NoSystemOut…). -->
+    <module name="SuppressWithNearbyCommentFilter">
+      <property name="commentFormat" value="CHECKSTYLE.SUPPRESS\: (\w+)"/>
+      <property name="checkFormat" value="$1"/>
+      <property name="influenceFormat" value="1"/>
+    </module>
+    <module name="SuppressWithNearbyCommentFilter">
+      <property name="commentFormat" value="CHECKSTYLE.SUPPRESS\: (\w+)"/>
+      <property name="idFormat" value="$1"/>
+      <property name="influenceFormat" value="1"/>
+    </module>
+
+    <!-- Erreurs avalées : un catch vide doit au moins dire pourquoi. -->
+    <module name="EmptyCatchBlock"/>
+    <module name="EmptyBlock">
+      <property name="option" value="text"/>
+      <property name="tokens" value="LITERAL_TRY,LITERAL_FINALLY,LITERAL_SYNCHRONIZED"/>
+    </module>
+    <module name="EmptyStatement"/>
+
+    <!-- Journalisation : passer par le logger du plugin. -->
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="NoPrintStackTrace"/>
+      <property name="format" value="\.printStackTrace\(\)"/>
+      <property name="message" value="printStackTrace interdit : logger.log(Level.SEVERE, message, e)."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="NoSystemOut"/>
+      <property name="format" value="System\.(out|err)\.print"/>
+      <property name="message" value="System.out/err interdit : utiliser le logger du plugin."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+
+    <!-- Règle plateforme : aucune config ni état en fichier local (tout passe par Hamster-api). -->
+    <module name="RegexpSinglelineJava">
+      <property name="id" value="NoLocalPluginConfig"/>
+      <property name="format" value="\b(saveDefaultConfig|getConfig|saveConfig|reloadConfig|getDataFolder|saveResource)\(|\bYamlConfiguration\b"/>
+      <property name="message" value="Config/état local interdit : passer par Hamster-api (Plugin_Setting, config par couches, handler WS)."/>
+      <property name="ignoreComments" value="true"/>
+    </module>
+
+    <!-- Défauts classiques. -->
+    <module name="EqualsHashCode"/>
+    <module name="StringLiteralEquality"/>
+    <module name="CovariantEquals"/>
+    <module name="SimplifyBooleanExpression"/>
+    <module name="UnusedImports">
+      <property name="processJavadoc" value="false"/>
+    </module>
+    <module name="RedundantImport"/>
+    <module name="IllegalImport"/>
+  </module>
+</module>

@@ -45,7 +45,7 @@ public class HitHandler
 	 * @param	handler	Handler to compare
 	 * @return	{@code true} if both handlers contains the same instructions. Otherwise, {@code false}.
 	 */
-	public boolean equals(HitHandler handler)
+	public boolean hasSameInstructions(HitHandler handler)
 	{
 		return
 			this.hitAction.equals(handler.hitAction) &&

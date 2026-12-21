@@ -35,7 +35,7 @@ public class HoldHandler
      * @param	handler Handler to compare
      * @return	{@code true} if both handlers contains the same instructions. Otherwise, {@code false}.
      */
-    public boolean equals(HoldHandler handler)
+    public boolean hasSameInstructions(HoldHandler handler)
     {
         return this.holdAction.equals(handler.holdAction) &&
             this.notHoldAction.equals(handler.notHoldAction);

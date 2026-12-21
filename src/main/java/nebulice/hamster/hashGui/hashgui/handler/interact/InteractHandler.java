@@ -79,7 +79,7 @@ public class InteractHandler
 	 * @param	handler	Handler to compare
 	 * @return	{@code true} if both handlers contains the same instructions. Otherwise, {@code false}.
 	 */
-	public boolean equals(InteractHandler handler)
+	public boolean hasSameInstructions(InteractHandler handler)
 	{
 		return
 			this.interactAction.equals(handler.interactAction) ||

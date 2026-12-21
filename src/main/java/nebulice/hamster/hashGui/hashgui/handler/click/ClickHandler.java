@@ -107,7 +107,7 @@ public class ClickHandler
 	 * @param	handler	Handler to compare
 	 * @return	{@code true} if both handlers contains the same instructions. Otherwise, {@code false}.
 	 */
-	public boolean equals(ClickHandler handler)
+	public boolean hasSameInstructions(ClickHandler handler)
 	{
 		return
 			this.clickAction.equals(handler.clickAction) ||

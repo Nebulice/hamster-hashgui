@@ -1,6 +1,5 @@
 package nebulice.hamster.hashGui.hashgui.manager;
 
-import nebulice.hamster.hashGui.hashgui.handler.click.ClickManager;
 import nebulice.hamster.hashGui.hashitem.HashItem;
 import net.kyori.adventure.text.Component;
 

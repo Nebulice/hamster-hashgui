@@ -8,7 +8,6 @@ import nebulice.hamster.hashGui.hashgui.handler.destroy.DestroyHandler;
 import nebulice.hamster.hashGui.hashgui.handler.hold.HoldHandler;
 import nebulice.hamster.hashGui.hashgui.handler.hit.HitHandler;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -298,7 +297,7 @@ public class HashItem
 	public HashItem setDurability(int durability)
 	{
 		if (!(this.itemMeta instanceof Damageable)) {
-			/* System.err.println is used because HashLogger can't be. */
+			// CHECKSTYLE.SUPPRESS: NoSystemOut (HashLogger indisponible ici)
 			System.err.println(
 				"HashItem#setDurability: Called with an incompatible ItemMeta (not instance of Damageable).\n" +
 				"HashItem used: " + this
@@ -325,7 +324,7 @@ public class HashItem
 		final ItemMeta meta = item.getItemMeta();
 
 		if (!(meta instanceof Damageable)) {
-			/* System.err.println is used because HashLogger can't be. */
+			// CHECKSTYLE.SUPPRESS: NoSystemOut (HashLogger indisponible ici)
 			System.err.println(
 				"HashItem#setDurability: Called with an incompatible ItemMeta (not instance of Damageable).\n" +
 				"ItemStack used: " + item
