@@ -23,8 +23,22 @@ jobs:
       # Fuites anciennes déjà connues : empreintes dans .gitleaksignore (avec renvoi au registre).
       - name: gitleaks
         run: |
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 \
-            git /repo --no-banner --redact --exit-code 1
+          # Runner en conteneur sur le Docker de l'hôte : copier le code (docker cp), jamais de -v "$PWD:…".
+          run_in() {
+            local src="${SRC:-$PWD}" cid rc=0
+            cid=$(docker create -w /src "$@")
+            docker cp "$src/." "$cid:/src"
+            docker start -a "$cid" || rc=$?
+            docker rm -f "$cid" >/dev/null
+            return "$rc"
+          }
+          set -o pipefail
+          run_in --user 0:0 zricethezav/gitleaks:v8.30.1 git /src --no-banner --redact --exit-code 1 2>&1 | tee "${RUNNER_TEMP:-/tmp}/gitleaks.log"
+          # gitleaks sort en 0 s'il n'a rien pu lire : exiger au moins un commit analysé.
+          log="${RUNNER_TEMP:-/tmp}/gitleaks.log"
+          if grep -Eq '(^|[^0-9])0 commits scanned' "$log" || ! grep -q 'commits scanned' "$log"; then
+            echo "::error::gitleaks n'a analysé aucun commit"; exit 1
+          fi
 
   trivy:
     name: 📦 Dépendances & configuration (trivy)
@@ -35,16 +49,43 @@ jobs:
       # Vulnérabilités HIGH/CRITICAL ayant un correctif : bloquant.
       - name: Vulnérabilités
         run: |
-          docker run --rm -v "$PWD:/src:ro" -w /src -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+          # Runner en conteneur sur le Docker de l'hôte : copier le code (docker cp), jamais de -v "$PWD:…".
+          run_in() {
+            local src="${SRC:-$PWD}" cid rc=0
+            cid=$(docker create -w /src "$@")
+            docker cp "$src/." "$cid:/src"
+            docker start -a "$cid" || rc=$?
+            docker rm -f "$cid" >/dev/null
+            return "$rc"
+          }
+          run_in -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
             fs --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs build --skip-dirs .gradle .
       # Mauvaise configuration : CRITICAL bloquant (écarts suivis dans .trivyignore), HIGH en rapport.
       - name: Configuration (CRITICAL)
         run: |
-          docker run --rm -v "$PWD:/src:ro" -w /src -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+          # Runner en conteneur sur le Docker de l'hôte : copier le code (docker cp), jamais de -v "$PWD:…".
+          run_in() {
+            local src="${SRC:-$PWD}" cid rc=0
+            cid=$(docker create -w /src "$@")
+            docker cp "$src/." "$cid:/src"
+            docker start -a "$cid" || rc=$?
+            docker rm -f "$cid" >/dev/null
+            return "$rc"
+          }
+          run_in -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
             config --quiet --severity CRITICAL --exit-code 1 --skip-dirs build --skip-dirs .gradle .
       - name: Configuration (HIGH, rapport)
         run: |
-          docker run --rm -v "$PWD:/src:ro" -w /src -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+          # Runner en conteneur sur le Docker de l'hôte : copier le code (docker cp), jamais de -v "$PWD:…".
+          run_in() {
+            local src="${SRC:-$PWD}" cid rc=0
+            cid=$(docker create -w /src "$@")
+            docker cp "$src/." "$cid:/src"
+            docker start -a "$cid" || rc=$?
+            docker rm -f "$cid" >/dev/null
+            return "$rc"
+          }
+          run_in -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
             config --quiet --severity HIGH --exit-code 0 --skip-dirs build --skip-dirs .gradle .
 
   semgrep:
@@ -56,6 +97,15 @@ jobs:
       # Bloquant sur les findings ERROR ; un faux positif se marque `nosemgrep` avec la raison.
       - name: semgrep
         run: |
-          docker run --rm -v "$PWD:/src:ro" -w /src semgrep/semgrep:1.189.0 \
+          # Runner en conteneur sur le Docker de l'hôte : copier le code (docker cp), jamais de -v "$PWD:…".
+          run_in() {
+            local src="${SRC:-$PWD}" cid rc=0
+            cid=$(docker create -w /src "$@")
+            docker cp "$src/." "$cid:/src"
+            docker start -a "$cid" || rc=$?
+            docker rm -f "$cid" >/dev/null
+            return "$rc"
+          }
+          run_in semgrep/semgrep:1.189.0 \
             semgrep scan --config p/default --metrics=off --disable-version-check --quiet \
             --severity ERROR --error --exclude-rule dockerfile.security.missing-user.missing-user --exclude-rule dockerfile.security.missing-user-entrypoint.missing-user-entrypoint

@@ -108,8 +108,17 @@ jobs:
       # Bibliothèques embarquées dans le jar (shadow) : vulnérabilités HIGH/CRITICAL corrigeables bloquantes.
       - name: 🛡️ Trivy (jar)
         run: |
-          docker run --rm -v "$PWD/build_artifact:/artifact:ro" -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
-            rootfs --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /artifact
+          # Runner en conteneur sur le Docker de l'hôte : copier le code (docker cp), jamais de -v "$PWD:…".
+          run_in() {
+            local src="${SRC:-$PWD}" cid rc=0
+            cid=$(docker create -w /src "$@")
+            docker cp "$src/." "$cid:/src"
+            docker start -a "$cid" || rc=$?
+            docker rm -f "$cid" >/dev/null
+            return "$rc"
+          }
+          SRC="$PWD/build_artifact" run_in -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+            rootfs --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
 
       - name: Dockerfile de l'artefact
         if: github.event_name != 'pull_request'
