@@ -18,6 +18,12 @@ on:
 permissions:
   contents: read
 
+# Un build plus récent sur la même branche annule l'ancien (voir build-and-push).
+# La branche d'un repository_dispatch ne sert qu'à nommer le groupe, jamais dans un script.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.client_payload.branch || github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 env:
   REGISTRY: ghcr.io
   PLUGIN_IMAGE: hamster-plugin-hashgui
