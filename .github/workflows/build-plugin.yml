@@ -33,6 +33,9 @@ jobs:
   security:
     name: 🛡️ Sécurité
     uses: ./.github/workflows/security.yml
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
   build:
     name: 🔨 Build, tests & image
@@ -47,6 +50,16 @@ jobs:
         with:
           ref: ${{ github.event.client_payload.branch || github.ref }}
           fetch-depth: 0
+      # Quota du compte Docker Hub au lieu du quota anonyme, commun à tous les runners (429 en rafale).
+      # Jamais bloquant : sans secret (PR Dependabot) ou si Docker Hub refuse, on reste en anonyme.
+      - name: Connexion à Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -z "$DOCKERHUB_TOKEN" ]; then echo "Pas de secret Docker Hub : accès anonyme"; exit 0; fi
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin \
+            || echo "::warning::Connexion à Docker Hub refusée, accès anonyme"
 
       # La branche peut venir d'un repository_dispatch : jamais interpolée dans le script, et validée.
       - name: 🏷️ Branche, environnement, tag
@@ -117,7 +130,7 @@ jobs:
           # Runner en conteneur sur le Docker de l'hôte : copier le code (docker cp), jamais de -v "$PWD:…".
           run_in() {
             local src="${SRC:-$PWD}" cid rc=0
-            cid=$(docker create -w /src "$@")
+            cid=$(docker create --cpu-quota 400000 --memory 8g -w /src "$@")
             docker cp "$src/." "$cid:/src"
             docker start -a "$cid" || rc=$?
             docker rm -f "$cid" >/dev/null
@@ -129,7 +142,7 @@ jobs:
       - name: Dockerfile de l'artefact
         if: github.event_name != 'pull_request'
         run: |
-          printf 'FROM alpine:3\nWORKDIR /plugins\nCOPY build_artifact/ /plugins/\n' > Dockerfile.plugin
+          printf 'FROM public.ecr.aws/docker/library/alpine:3\nWORKDIR /plugins\nCOPY build_artifact/ /plugins/\n' > Dockerfile.plugin
 
       - name: Connexion à GHCR
         if: github.event_name != 'pull_request'
@@ -142,6 +155,13 @@ jobs:
       - name: Buildx
         if: github.event_name != 'pull_request'
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        with:
+          name: nebulice-ci
+          cleanup: false
+          driver-opts: |
+            memory=8g
+            cpu-period=100000
+            cpu-quota=400000
 
       - name: 🐳 Image du plugin
         if: github.event_name != 'pull_request'
@@ -168,7 +188,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
-          DOWNSTREAM: "Hamster-Utility Hamster-Core Hamster-Core-velocity Hamster-Whitelist Hamster-Lore Hamster-sync Hamster-Economie Hamster-Head Hamster-Connect Hamster-ServerManager Hamster-Starter Hamster-ServerSwitch Hamster-Houses Hamster-DisplayStat Hamster-VelocityReconnect Hamster-VelocityRoutes"
+          DOWNSTREAM: "Hamster-Utility Hamster-Core Hamster-Core-velocity Hamster-Whitelist Hamster-Lore Hamster-sync Hamster-Economie Hamster-Head Hamster-Connect Hamster-ServerManager Hamster-Starter Hamster-ServerSwitch Hamster-Houses Hamster-DisplayStat Hamster-Textures Hamster-VelocityReconnect Hamster-VelocityRoutes Hamster-VelocityTextures"
         run: |
           for repo in $DOWNSTREAM; do
             PAYLOAD=$(printf '{"event_type":"dependency_updated","client_payload":{"updated_by":"%s","branch":"%s"}}' \

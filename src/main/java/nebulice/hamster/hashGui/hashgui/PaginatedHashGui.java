@@ -32,7 +32,20 @@ public class PaginatedHashGui extends HashGui
      */
     public PaginatedHashGui(Component title, int size, HashGuiManager guiManager)
     {
-        super(title, size);
+        this(title, size, guiManager, MenuBackground.NONE);
+    }
+
+    /**
+     * Creates a new Paginated GUI with an image behind it.
+     *
+     * @param	title	    GUI's title
+     * @param	size	    GUI's amount of lines (must be between 1 and 6).
+     * @param   guiManager  GUI manager
+     * @param   background  Image from the texture pack
+     */
+    public PaginatedHashGui(Component title, int size, HashGuiManager guiManager, MenuBackground background)
+    {
+        super(title, size, background);
 
         this.guiManager = guiManager;
         this.setup();

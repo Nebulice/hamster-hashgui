@@ -46,6 +46,36 @@ public class HashGui implements InventoryHolder
 		boolean areItemsLockedIn
 	)
 	{
+		this(title, size, areItemsLockedIn, MenuBackground.NONE);
+	}
+
+	/**
+	 * Creates a new GUI with an image behind it.
+	 *
+	 * @param	title		GUI's title
+	 * @param	size		GUI's amount of lines (must be between 1 and 6)
+	 * @param	background	Image from the texture pack (players without the pack see a normal GUI)
+	 */
+	public HashGui(Component title, int size, MenuBackground background)
+	{
+		this(title, size, true, background);
+	}
+
+	/**
+	 * Creates a new GUI with an image behind it.
+	 *
+	 * @param	title				GUI's title
+	 * @param	size				GUI's amount of lines (must be between 1 and 6)
+	 * @param 	areItemsLockedIn	Are items present in the gui locked inside the inventory?
+	 * @param	background			Image from the texture pack (players without the pack see a normal GUI)
+	 */
+	public HashGui(
+		Component title,
+		int size,
+		boolean areItemsLockedIn,
+		MenuBackground background
+	)
+	{
 		if (size < 1 || size > 6) {
 			throw new IllegalArgumentException("Invalid size. A GUI can only have 1 to 6 lines.");
 		}
@@ -54,7 +84,7 @@ public class HashGui implements InventoryHolder
 		this.size = size;
 		this.areItemsLockedIn = areItemsLockedIn;
 
-		this.gui = Bukkit.createInventory(this, this.getTotalSize(), this.title);
+		this.gui = Bukkit.createInventory(this, this.getTotalSize(), background.behind(this.title));
 	}
 
 	/**
@@ -242,7 +272,7 @@ public class HashGui implements InventoryHolder
 	}
 	
 	/**
-	 * @return	GUI's title
+	 * @return	GUI's title, without its background
 	 */
 	public Component getTitle()
 	{
