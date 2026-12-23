@@ -63,6 +63,7 @@ public class HashGuiManager
 		this.pluginManager.registerEvents(new DestroyListener(this.destroyManager), this.plugin);
 
 		this.pluginManager.registerEvents(new CloseListener(), this.plugin);
+		this.pluginManager.registerEvents(new SlotMenuListener(this.plugin), this.plugin);
 
 		for (DefaultItems item : DefaultItems.values()) {
 			item.getItem().build(this);
