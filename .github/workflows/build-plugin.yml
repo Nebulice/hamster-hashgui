@@ -167,6 +167,9 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5.4.0
         with:
+          # À nommer : setup-buildx ne sélectionne pas un builder déjà existant. Le Docker de l'hôte est partagé,
+          # un autre job y remplace `<env>-latest` par l'ancienne image (docker pull) avant l'envoi.
+          builder: nebulice-ci
           context: .
           file: ./Dockerfile.plugin
           push: true
@@ -188,7 +191,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
-          DOWNSTREAM: "Hamster-Utility Hamster-Core Hamster-Core-velocity Hamster-Whitelist Hamster-Lore Hamster-sync Hamster-Economie Hamster-Head Hamster-Connect Hamster-ServerManager Hamster-Starter Hamster-ServerSwitch Hamster-Houses Hamster-DisplayStat Hamster-Textures Hamster-VelocityReconnect Hamster-VelocityRoutes Hamster-VelocityTextures"
+          DOWNSTREAM: "Hamster-Utility Hamster-Core Hamster-Core-velocity Hamster-Whitelist Hamster-Lore Hamster-sync Hamster-Economie Hamster-Head Hamster-Connect Hamster-ServerManager Hamster-Starter Hamster-ServerSwitch Hamster-Houses Hamster-DisplayStat Hamster-Textures Hamster-Quest Hamster-VelocityReconnect Hamster-VelocityRoutes Hamster-VelocityTextures Hamster-VelocityTabList"
         run: |
           for repo in $DOWNSTREAM; do
             PAYLOAD=$(printf '{"event_type":"dependency_updated","client_payload":{"updated_by":"%s","branch":"%s"}}' \
