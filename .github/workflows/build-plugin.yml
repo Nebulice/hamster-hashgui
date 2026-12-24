@@ -136,7 +136,34 @@ jobs:
             docker rm -f "$cid" >/dev/null
             return "$rc"
           }
-          SRC="$PWD/build_artifact" run_in -v nebulice-trivy-cache:/root/.cache aquasec/trivy:0.77.0 \
+          # Base partagée entre jobs : mise à jour sous verrou exclusif, analyse sous verrou partagé.
+          TRIVY_SH='
+            set -eu
+            cache=/root/.cache; lock=$cache/ci.lock; bases=$1; shift
+            fresh() { [ -n "$(find "$cache/ci-$1-0.77.0" -mmin -360 2>/dev/null)" ]; }
+            all_fresh() { for b in $bases; do fresh "$b" || return 1; done; }
+            if ! all_fresh; then
+              exec 9>"$lock"
+              flock -x 9
+              for b in $bases; do
+                if fresh "$b"; then continue; fi
+                echo "Mise à jour de la base trivy : $b"
+                case $b in
+                  db) timeout 900 trivy image --quiet --download-db-only ;;
+                  java) timeout 900 trivy image --quiet --download-java-db-only ;;
+                  checks) mkdir -p /tmp/vide; timeout 900 trivy config --quiet /tmp/vide >/dev/null ;;
+                esac
+                touch "$cache/ci-$b-0.77.0"
+              done
+              exec 9>&-
+            fi
+            case $bases in
+              checks) set -- "$@" --skip-check-update ;;
+              *) set -- "$@" --skip-db-update --skip-java-db-update ;;
+            esac
+            exec flock -s "$lock" trivy "$@"
+          '
+          SRC="$PWD/build_artifact" run_in -v nebulice-trivy-cache-v2:/root/.cache --entrypoint sh aquasec/trivy:0.77.0 -c "$TRIVY_SH" trivy "db java" \
             rootfs --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
 
       - name: Dockerfile de l'artefact
