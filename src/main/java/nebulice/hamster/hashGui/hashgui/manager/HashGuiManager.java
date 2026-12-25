@@ -3,7 +3,13 @@ package nebulice.hamster.hashGui.hashgui.manager;
 import nebulice.hamster.hashGui.hashgui.handler.destroy.DestroyManager;
 import nebulice.hamster.hashGui.hashgui.handler.hold.HoldManager;
 import nebulice.hamster.hashGui.hashgui.handler.hit.HitManager;
-import nebulice.hamster.hashGui.hashgui.listener.*;
+import nebulice.hamster.hashGui.hashgui.listener.ClickListener;
+import nebulice.hamster.hashGui.hashgui.listener.CloseListener;
+import nebulice.hamster.hashGui.hashgui.listener.DestroyListener;
+import nebulice.hamster.hashGui.hashgui.listener.HitListener;
+import nebulice.hamster.hashGui.hashgui.listener.HoldListener;
+import nebulice.hamster.hashGui.hashgui.listener.InteractListener;
+import nebulice.hamster.hashGui.hashgui.listener.SlotMenuListener;
 import nebulice.hamster.hashGui.hashitem.common.DefaultItems;
 import net.kyori.adventure.text.Component;
 import org.bukkit.plugin.PluginManager;
@@ -14,24 +20,24 @@ import nebulice.hamster.hashGui.hashgui.handler.interact.InteractionManager;
 
 public class HashGuiManager
 {
-	
+
 	private final JavaPlugin plugin;
 	private final PluginManager pluginManager;
-	
+
 	private ClickManager clickManager;
 	private InteractionManager interactionManager;
 	private HoldManager holdManager;
 	private HitManager hitManager;
 	private DestroyManager destroyManager;
 
-	
+
 	/**
 	 * Creates a new instance of HashGuiManager.
 	 * <p>
 	 * HashGuiManager aims to handle different interactions
 	 * with the items (click, interact, hold, hit...).
 	 * </p>
-	 * 
+	 *
 	 * @param	plugin			Main instance
 	 * @param	pluginManager	Plugin manager
 	 */
@@ -40,12 +46,12 @@ public class HashGuiManager
 		this.plugin = plugin;
 		this.pluginManager = pluginManager;
 	}
-	
+
 
 	/**
 	 * Setups the manager to handle different interactions
 	 * for items.
-	 * 
+	 *
 	 * @return Itself
 	 */
 	public HashGuiManager setup()
@@ -94,7 +100,7 @@ public class HashGuiManager
 	{
 		return this.clickManager;
 	}
-	
+
 	/**
 	 * @return	Interaction manager
 	 */

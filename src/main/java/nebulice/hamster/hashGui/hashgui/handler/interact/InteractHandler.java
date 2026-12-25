@@ -15,11 +15,11 @@ public class InteractHandler
 	 * Creates an empty instance of InteractHandler.
 	 */
 	public InteractHandler() {}
-	
-	
+
+
 	/**
 	 * Adds an interact type to the handler.
-	 * 
+	 *
 	 * @param	interactType	Interact type
 	 * @return	Itself
 	 */
@@ -33,10 +33,10 @@ public class InteractHandler
 		}
 		return this;
 	}
-	
+
 	/**
 	 * Adds multiple interact types to the handler.
-	 * 
+	 *
 	 * @param	interactTypes	Interact types
 	 * @return	Itself
 	 */
@@ -62,10 +62,10 @@ public class InteractHandler
 			Action.LEFT_CLICK_BLOCK
 		);
 	}
-	
+
 	/**
 	 * Sets handlers interact action. (on interact, then do...)
-	 * 
+	 *
 	 * @param	interactAction	Interact action
 	 * @return	Itself.
 	 */
@@ -85,8 +85,8 @@ public class InteractHandler
 			this.interactAction.equals(handler.interactAction) ||
 			this.interactTypes.containsAll(handler.getInteractTypes());
 	}
-	
-	
+
+
 	/**
 	 * @return	Assigned interact types
 	 */
@@ -94,7 +94,7 @@ public class InteractHandler
 	{
 		return this.interactTypes;
 	}
-	
+
 	/**
 	 * @return	Assigned action
 	 */
@@ -102,5 +102,5 @@ public class InteractHandler
 	{
 		return this.interactAction;
 	}
-	
+
 }

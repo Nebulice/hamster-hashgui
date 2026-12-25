@@ -31,7 +31,7 @@ public class HitHandler
 
 	/**
 	 * Sets handler's hit action. (on hit, then do...)
-	 * 
+	 *
 	 * @param	hitAction	Interact action
 	 * @return	Itself
 	 */
@@ -68,5 +68,5 @@ public class HitHandler
 	{
 		return this.hitAction;
 	}
-	
+
 }

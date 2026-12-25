@@ -10,7 +10,7 @@ public interface DestroyAction
 	/**
 	 * Function called when a block is destroyed using a
 	 * specific item.
-	 * 
+	 *
 	 * @param	player	Player who destroyed the block
 	 * @param	item	Used item
 	 * @param	block	Destroyed block
@@ -20,5 +20,5 @@ public interface DestroyAction
 		ItemStack item,
 		Block block
     );
-	
+
 }

@@ -8,7 +8,7 @@ public interface InteractAction
 
 	/**
 	 * Function called when item is interacted.
-	 * 
+	 *
 	 * @param	player	Player who interacted
 	 * @param	item	Interacted item
 	 * @param	slot	Interacted slot
@@ -18,5 +18,5 @@ public interface InteractAction
 		ItemStack item,
 		int slot
     );
-	
+
 }

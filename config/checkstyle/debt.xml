@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+  "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+  "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<!-- Fichiers écrits avant les règles de taille et de complexité. Retirer une ligne dès que le fichier est repris. -->
+<suppressions>
+  <suppress files="[\\/]HashItem\.java$" checks="FileLength"/>
+</suppressions>

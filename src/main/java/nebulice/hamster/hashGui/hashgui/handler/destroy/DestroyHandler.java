@@ -8,7 +8,7 @@ public class DestroyHandler
 
 	/**
 	 * Sets handlers destroy action. (on block destroy, then do...)
-	 * 
+	 *
 	 * @param	destroyAction	Destroy action
 	 * @return	Itself
 	 */
@@ -35,5 +35,5 @@ public class DestroyHandler
 	{
 		return this.destroyAction;
 	}
-	
+
 }

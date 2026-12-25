@@ -34,7 +34,7 @@ public class Mask
 
 	/**
 	 * Creates a mask for a GUI, from a GUI.
-	 * 
+	 *
 	 * @param	gui		HashGui.
 	 */
 	public Mask(HashGui gui)
@@ -42,16 +42,16 @@ public class Mask
 		this.gui = gui;
 		this.items = new HashMap<Character, HashItem>();
 		this.pattern = new ArrayList<String>();
-		
+
 		for (int k = 0; k < this.gui.getSize(); k++) {
 			this.pattern.add(null);
 		}
 	}
-	
-	
+
+
 	/**
 	 * Sets an item for a character, which will be used in {@link Mask#pattern(String)}.
-	 * 
+	 *
 	 * @param	character	Character index
 	 * @param	item		Item that will be used
 	 * @return	Itself
@@ -61,11 +61,11 @@ public class Mask
 		this.items.put(character, item);
 		return this;
 	}
-	
+
 	/**
 	 * Sets an item for a character, which will be used in {@link Mask#pattern(String)}.
 	 * @apiNote	Because item is an {@link ItemStack}, handlers won't be supported.
-	 * 
+	 *
 	 * @param	character	Character index
 	 * @param	item		Item that will be used
 	 * @return	Itself
@@ -74,10 +74,10 @@ public class Mask
 	{
 		return this.setItem(character, new HashItem(item));
 	}
-	
+
 	/**
 	 * Sets a pattern with a specific index in the mask.
-	 * 
+	 *
 	 * @param	index						Line index in the GUI
 	 * @param	pattern						Pattern
 	 * @return	Itself
@@ -88,22 +88,22 @@ public class Mask
 		throws IllegalArgumentException, IndexOutOfBoundsException
 	{
 		final int guiSize = this.gui.getSize();
-		
+
 		if (index < 0) {
 			throw new IndexOutOfBoundsException("Index must be greater than or equal to 0 (index is " + index + ")");
 		}
-		
+
 		if (index > guiSize) {
 			throw new IndexOutOfBoundsException("Index is too big (index is " + index + ", GUI size is " + guiSize + ").");
 		}
-		
+
 		if (pattern.length() != 9) {
 			throw new IllegalArgumentException("A pattern must be 9 characters long.");
 		}
-		
+
 		if (index == 0) {
 			int patternIndex = this.pattern.indexOf(null);
-			
+
 			if (patternIndex == -1) {
 				throw new IllegalStateException("Patterns are full.");
 			}
@@ -114,10 +114,10 @@ public class Mask
 
 		return this;
 	}
-	
+
 	/**
 	 * Adds a pattern in the mask.
-	 * 
+	 *
 	 * @param	pattern		Pattern
 	 * @return	Itself
 	 * @throws	IllegalArgumentException	Wrong pattern (not 9 characters long)
@@ -127,7 +127,7 @@ public class Mask
 	{
 		return this.pattern(0, pattern);
 	}
-	
+
 	/**
 	 * Applies the mask to the linked GUI.
 	 * <p>
@@ -136,7 +136,7 @@ public class Mask
 	 *   - Spaces (<code> </code>) are <u>replaced by {@link Material#AIR}</u>.
 	 * <br>
 	 *   - At (<code>@</code>) are <u>ignored</u>.
-	 * 
+	 *
 	 * @return	Itself
 	 */
 	public Mask apply()
@@ -173,7 +173,7 @@ public class Mask
 				);
 	        }
 	    }
-	    
+
 	    return this;
 	}
 
@@ -211,5 +211,5 @@ public class Mask
 	{
 		return this.pattern;
 	}
-	
+
 }

@@ -3,15 +3,36 @@
   "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
   "https://checkstyle.org/dtds/configuration_1_3.dtd">
 <!--
-  Règles communes aux plugins Nebulice. Elles visent les défauts, pas le style :
-  le style reste celui de chaque repo.
+  Règles communes aux plugins Nebulice, au niveau de l'eslint de Hamster-api : défauts, taille,
+  complexité et style. L'indentation (2 ou 4 espaces) reste celle de chaque repo.
   Exception ponctuelle : commentaire « CHECKSTYLE.SUPPRESS: NomDeLaRegle (raison) »
-  sur la ligne précédente.
+  sur la ligne précédente. Fichiers écrits avant ces règles : config/checkstyle/debt.xml du dépôt,
+  à raccourcir au fil des reprises, jamais à allonger.
 -->
 <module name="Checker">
   <property name="charset" value="UTF-8"/>
   <property name="severity" value="error"/>
   <property name="fileExtensions" value="java"/>
+
+  <module name="SuppressionFilter">
+    <property name="file" value="${config_loc}/debt.xml" default="debt.xml"/>
+    <property name="optional" value="true"/>
+  </module>
+
+  <!-- Taille et propreté des fichiers. -->
+  <module name="FileLength">
+    <property name="max" value="550"/>
+  </module>
+  <module name="LineLength">
+    <property name="max" value="160"/>
+    <property name="ignorePattern" value="^(package|import) |https?://"/>
+  </module>
+  <module name="NewlineAtEndOfFile"/>
+  <module name="RegexpSingleline">
+    <property name="id" value="NoTrailingSpaces"/>
+    <property name="format" value="[ \t]+$"/>
+    <property name="message" value="Espaces en fin de ligne."/>
+  </module>
 
   <module name="TreeWalker">
     <!-- Exception par nom de règle (EmptyCatchBlock…) ou par id (NoSystemOut…). -->
@@ -56,7 +77,75 @@
       <property name="ignoreComments" value="true"/>
     </module>
 
+    <!-- Taille et complexité (max-lines-per-function, complexity, max-depth, max-params). -->
+    <module name="MethodLength">
+      <property name="max" value="100"/>
+      <property name="countEmpty" value="false"/>
+    </module>
+    <module name="CyclomaticComplexity">
+      <property name="max" value="20"/>
+      <property name="switchBlockAsSingleDecisionPoint" value="true"/>
+    </module>
+    <module name="NestedIfDepth">
+      <property name="max" value="3"/>
+    </module>
+    <module name="NestedForDepth">
+      <property name="max" value="3"/>
+    </module>
+    <module name="NestedTryDepth"/>
+    <module name="ParameterNumber">
+      <property name="max" value="8"/>
+      <property name="tokens" value="METHOD_DEF"/>
+    </module>
+    <module name="OneTopLevelClass"/>
+    <module name="OuterTypeFilename"/>
+
+    <!-- Style (curly, no-param-reassign, no-nested-ternary, prefer-const…). -->
+    <module name="NeedBraces"/>
+    <module name="MatchXpath">
+      <property name="id" value="NoNestedTernary"/>
+      <property name="query" value="//QUESTION//QUESTION[not(ancestor::LAMBDA[ancestor::QUESTION])]"/>
+      <message key="matchxpath.match" value="Ternaire imbriqué : écrire un if ou un switch."/>
+    </module>
+    <module name="ParameterAssignment"/>
+    <module name="InnerAssignment"/>
+    <module name="OneStatementPerLine"/>
+    <module name="MultipleVariableDeclarations"/>
+    <module name="AvoidStarImport"/>
+    <module name="ModifierOrder"/>
+    <module name="RedundantModifier"/>
+    <module name="ArrayTypeStyle"/>
+    <module name="UpperEll"/>
+    <module name="UnnecessaryParentheses"/>
+    <module name="UnnecessarySemicolonInEnumeration"/>
+    <module name="UnnecessarySemicolonAfterTypeMemberDeclaration"/>
+    <module name="SimplifyBooleanReturn"/>
+    <module name="FinalClass"/>
+    <module name="HideUtilityClassConstructor"/>
+    <module name="VisibilityModifier">
+      <property name="packageAllowed" value="true"/>
+      <property name="protectedAllowed" value="true"/>
+      <property name="allowPublicFinalFields" value="true"/>
+    </module>
+
+    <!-- Noms. -->
+    <module name="TypeName"/>
+    <module name="MethodName"/>
+    <module name="ConstantName">
+      <property name="format" value="^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/>
+    </module>
+    <module name="LocalVariableName"/>
+    <module name="LocalFinalVariableName"/>
+    <module name="MemberName"/>
+    <module name="ParameterName"/>
+    <module name="StaticVariableName"/>
+
     <!-- Défauts classiques. -->
+    <module name="UnusedLocalVariable"/>
+    <module name="MissingOverride"/>
+    <module name="FallThrough"/>
+    <module name="MissingSwitchDefault"/>
+    <module name="NoFinalizer"/>
     <module name="EqualsHashCode"/>
     <module name="StringLiteralEquality"/>
     <module name="CovariantEquals"/>

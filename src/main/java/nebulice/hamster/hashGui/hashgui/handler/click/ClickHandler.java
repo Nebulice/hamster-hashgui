@@ -16,7 +16,7 @@ public class ClickHandler
 
 	/**
 	 * Adds a click type to the handler.
-	 * 
+	 *
 	 * @param	clickType	Click type
 	 * @return	Itself
 	 */
@@ -30,10 +30,10 @@ public class ClickHandler
 		}
 		return this;
 	}
-	
+
 	/**
 	 * Adds multiple click types to the handler.
-	 * 
+	 *
 	 * @param	clickTypes	Click types
 	 * @return	Itself
 	 */
@@ -63,7 +63,7 @@ public class ClickHandler
 
 	/**
 	 * Sets handler's click action. (on click, then do...)
-	 * 
+	 *
 	 * @param	clickAction	Click action
 	 * @return	Itself
 	 */
@@ -113,8 +113,8 @@ public class ClickHandler
 			this.clickAction.equals(handler.clickAction) ||
 			this.clickTypes.containsAll(handler.getClickTypes());
 	}
-	
-	
+
+
 	/**
 	 * @return	Assigned click types
 	 */
@@ -122,7 +122,7 @@ public class ClickHandler
 	{
 		return this.clickTypes;
 	}
-	
+
 	/**
 	 * @return	Assigned action
 	 */

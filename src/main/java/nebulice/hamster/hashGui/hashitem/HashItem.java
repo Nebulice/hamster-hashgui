@@ -159,7 +159,8 @@ public class HashItem
 					if (prevColor != null) {
 						comp = comp.color(prevColor);
 					}
-					if (prev.style().hasDecoration(TextDecoration.ITALIC) && prev.style().decoration(TextDecoration.ITALIC) == TextDecoration.State.TRUE) {
+					if (prev.style().hasDecoration(TextDecoration.ITALIC)
+							&& prev.style().decoration(TextDecoration.ITALIC) == TextDecoration.State.TRUE) {
 						comp = comp.decorate(TextDecoration.ITALIC);
 					}
 				}

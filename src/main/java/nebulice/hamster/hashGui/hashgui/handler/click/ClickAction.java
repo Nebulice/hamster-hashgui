@@ -7,10 +7,10 @@ import nebulice.hamster.hashGui.hashgui.HashGui;
 
 public interface ClickAction
 {
-	
+
 	/**
 	 * Function called when item is clicked.
-	 * 
+	 *
 	 * @param	player	Player who clicked
 	 * @param	gui		Clicked GUI
 	 * @param	item	Clicked item

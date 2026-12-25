@@ -16,7 +16,7 @@ public class HashGui implements InventoryHolder
 {
 
 	private final Inventory gui;
-	
+
 	private final int size;
 	private final Component title;
 	private final boolean areItemsLockedIn;
@@ -79,7 +79,7 @@ public class HashGui implements InventoryHolder
 		if (size < 1 || size > 6) {
 			throw new IllegalArgumentException("Invalid size. A GUI can only have 1 to 6 lines.");
 		}
-		
+
 		this.title = title;
 		this.size = size;
 		this.areItemsLockedIn = areItemsLockedIn;
@@ -107,16 +107,16 @@ public class HashGui implements InventoryHolder
 	public HashGui(Inventory inventory, boolean areItemsLockedIn)
 	{
 		this.gui = inventory;
-		
+
 		this.size = this.gui.getSize() / 9;
 		this.title = Component.text("??");
 		this.areItemsLockedIn = areItemsLockedIn;
 	}
 
-	
+
 	/**
 	 * Opens the GUI for a player.
-	 * 
+	 *
 	 * @param	player	Player
 	 */
 	public void open(Player player)
@@ -124,10 +124,10 @@ public class HashGui implements InventoryHolder
 		player.getOpenInventory().close();
 		player.openInventory(this.gui);
 	}
-	
+
 	/**
 	 * Closes the GUI for a player.
-	 * 
+	 *
 	 * @param	player	Player
 	 */
 	public void close(Player player)
@@ -171,7 +171,7 @@ public class HashGui implements InventoryHolder
 
 	/**
 	 * Sets an item in the GUI at a given index.
-	 * 
+	 *
 	 * @param	index	Slot index
 	 * @param	item	Item
 	 * @return	Itself
@@ -181,11 +181,11 @@ public class HashGui implements InventoryHolder
 		this.gui.setItem(index, item);
 		return this;
 	}
-	
+
 	/**
 	 * Sets an item in the GUI at a given index
 	 * and registers its handlers (if any exists).
-	 * 
+	 *
 	 * @param	index	Slot index
 	 * @param	item	Item to add
 	 * @return	Itself
@@ -194,10 +194,10 @@ public class HashGui implements InventoryHolder
 	{
 		return this.setItem(index, item.build().getItemStack());
 	}
-	
+
 	/**
 	 * Removes an item from the GUI.
-	 * 
+	 *
 	 * @param	index	Slot index
 	 * @return	Itself
 	 */
@@ -231,10 +231,10 @@ public class HashGui implements InventoryHolder
 
 		return this;
 	}
-	
+
 	/**
 	 * Updates player's current open inventory.
-	 * 
+	 *
 	 * @param	player	Player
 	 * @return	Itself
 	 */
@@ -243,7 +243,7 @@ public class HashGui implements InventoryHolder
 		player.updateInventory();
 		return this;
 	}
-	
+
 
 	/**
 	 * @return	GUI's inventory
@@ -253,7 +253,7 @@ public class HashGui implements InventoryHolder
 	{
 		return this.gui;
 	}
-	
+
 	/**
 	 * @return	GUI's number of lines
 	 */
@@ -261,7 +261,7 @@ public class HashGui implements InventoryHolder
 	{
 		return this.size;
 	}
-	
+
 	/**
 	 * @return	GUI's number of slots
 	 * @apiNote	One line is 9 slots.
@@ -270,7 +270,7 @@ public class HashGui implements InventoryHolder
 	{
 		return this.size * 9;
 	}
-	
+
 	/**
 	 * @return	GUI's title, without its background
 	 */
