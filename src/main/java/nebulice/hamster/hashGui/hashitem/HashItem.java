@@ -9,6 +9,7 @@ import nebulice.hamster.hashGui.hashgui.handler.hold.HoldHandler;
 import nebulice.hamster.hashGui.hashgui.handler.hit.HitHandler;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Color;
@@ -148,6 +149,12 @@ public class HashItem
 		final List<Component> newLore = new ArrayList<Component>();
 
 		for (Component line : this.itemMeta.lore()) {
+			final String plain = PlainTextComponentSerializer.plainText().serialize(line);
+			if (plain.indexOf('\n') < 0 && plain.indexOf(LegacyComponentSerializer.SECTION_CHAR) < 0) {
+				// L'ancien format perdrait l'italique retiré, les couleurs fines et la langue du joueur
+				newLore.add(line);
+				continue;
+			}
 			final String legacy = LegacyComponentSerializer.legacySection().serialize(line);
 			String[] splittedLine = legacy.split("\\n");
 
