@@ -218,7 +218,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
-          DOWNSTREAM: "Hamster-Utility Hamster-Whitelist Hamster-Lore Hamster-sync Hamster-Economie Hamster-Head Hamster-Connect Hamster-ServerManager Hamster-Starter Hamster-ServerSwitch Hamster-Houses Hamster-DisplayStat Hamster-Textures Hamster-NpcAI Hamster-Quest"
+          DOWNSTREAM: "Hamster-Utility Hamster-Whitelist Hamster-Lore Hamster-sync Hamster-Economie Hamster-Head Hamster-Connect Hamster-ServerManager Hamster-Starter Hamster-ServerSwitch Hamster-Houses Hamster-DisplayStat Hamster-Textures Hamster-NpcAI Hamster-Quest Hamster-Moderation"
         run: |
           for repo in $DOWNSTREAM; do
             PAYLOAD=$(printf '{"event_type":"dependency_updated","client_payload":{"updated_by":"%s","branch":"%s"}}' \
